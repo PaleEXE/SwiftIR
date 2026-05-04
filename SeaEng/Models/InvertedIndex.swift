@@ -20,30 +20,9 @@ struct PostingPair {
 }
 
 class InvertedIndex {
-    var docs: [String] = []
+    var docs: [URL] = []
     var posting: [String: [PostingPair]] = [:]
     
-    func add_doc(doc_name: String, content: String) {
-        let docID = docs.count
-        docs.append(doc_name)
-        
-        let counter = count(content: content)
-        
-        for (term, freq) in counter {
-            posting[term, default: []].append(PostingPair(doc_id: docID, freq: freq))
-        }
-    }
-    
-    func add_file(file_path: String) {
-        if let path = Bundle.main.path(forResource: file_path, ofType: "txt") {
-            do {
-                let content = try String(contentsOfFile: path, encoding: .utf8)
-                add_doc(doc_name: file_path, content: content)
-            } catch {
-                print("Error reading file: \(error)")
-            }
-        }
-    }
     
     func idf(term: String) -> Double {
         let df = posting[term]?.count ?? 0
@@ -51,7 +30,21 @@ class InvertedIndex {
         return log(Double(docs.count) / Double(df))
     }
     
-    func search(query: String) -> [(String, Double)] {
+        
+    func add_doc(doc_url: URL, content: String) {
+        let docID = docs.count
+        docs.append(doc_url)
+        
+        let counter = count(content: content)
+        
+        for (term, freq) in counter {
+            posting[term, default: []].append(
+                PostingPair(doc_id: docID, freq: freq)
+            )
+        }
+    }
+    
+    func search(query: String) -> [(URL, Double)] {
         let query_terms = query
             .components(separatedBy: separators)
             .filter { !$0.isEmpty }
@@ -64,8 +57,7 @@ class InvertedIndex {
             let termIDF = idf(term: term)
             
             for post in posts {
-                let tf = Double(post.freq)
-                scores[post.doc_id] += tf * termIDF
+                scores[post.doc_id] += Double(post.freq) * termIDF
             }
         }
         
@@ -74,4 +66,5 @@ class InvertedIndex {
             .sorted { $0.element > $1.element }
             .map { (docs[$0.offset], $0.element) }
     }
+    
 }

@@ -6,28 +6,6 @@ class SearchViewController: UIViewController, UITableViewDataSource {
     let index = InvertedIndex()
     
     var results: [(String, Double)] = []
-
-    override func loadView() {
-        view = searchView
-    }
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        
-        searchView.tableView.dataSource = self
-        searchView.button.addTarget(self, action: #selector(search), for: .touchUpInside)
-        
-        // Add sample docs
-        index.add_doc(doc_name: "doc1", content: "Swift is fast and powerful")
-        index.add_doc(doc_name: "doc2", content: "iOS development with Swift")
-    }
-
-    @objc func search() {
-        let query = searchView.textField.text ?? ""
-        results = index.search(query: query)
-        searchView.tableView.reloadData()
-    }
-
     // Table
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         results.count
